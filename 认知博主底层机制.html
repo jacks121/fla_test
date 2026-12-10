@@ -1,0 +1,1054 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>认知型博主的底层运转机制：交互式解构实验室</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body {
+      background-color: #FAF8F5;
+      color: #1E293B;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    }
+    .chart-container {
+      position: relative;
+      width: 100%;
+      max-width: 640px;
+      margin-left: auto;
+      margin-right: auto;
+      height: 290px;
+      max-height: 360px;
+    }
+    @media (min-width: 768px) {
+      .chart-container {
+        height: 330px;
+      }
+    }
+    .glass-card {
+      background: #FFFFFF;
+      border: 1px solid #E7E5E4;
+      box-shadow: 0 4px 20px -2px rgba(28, 25, 23, 0.04);
+    }
+    .tab-active {
+      background-color: #1E293B;
+      color: #FAF8F5;
+    }
+    .tab-inactive {
+      background-color: #F5F5F4;
+      color: #57534E;
+    }
+    .tab-inactive:hover {
+      background-color: #E7E5E4;
+      color: #1E293B;
+    }
+    input[type="range"] {
+      accent-color: #D97706;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-amber-200 selection:text-slate-900 overflow-x-hidden">
+
+  <!-- Chosen Palette: Warm Stone & Amber Slate (#FAF8F5 warm alabaster base, #FFFFFF crisp cards, #1E293B deep slate typography, #D97706 amber gold primary accent, #0F766E deep teal secondary accent, #BE123C crimson highlight for outrage/risk metrics) -->
+
+  <!-- Application Structure Plan: 
+    The SPA is structured into five task-oriented interactive modules rather than a linear essay, enabling users to dissect the 4-layer coupled machine from macro architecture down to personal verification:
+    1. Hero & Core Thesis: Establishes the non-moralizing analytical lens (selling cognitive certainty, emotional arousal, and status superiority rather than objective truth).
+    2. Section 1 - Four-Layer Engine & Archetype Tuner: Interactive block diagram of the 4 coupled gears + clickable selector comparing 4 real-world blogger archetypes (Practical, Suspense, Business/AI, Pseudo-history) with verified public metrics.
+    3. Section 2 - Psychological Molds & Framing Simulator: Interactive "Material-to-Hook" converter demonstrating Entman's Framing Theory (Selection & Salience) across 3 constant psychological motives (Control Compensation, Need for Uniqueness, Defensive Attribution).
+    4. Section 3 - Expression Engineering & Cognitive Heuristics Lab: Quantitative charts (Chart.js) illustrating Speech Rate Persuasion Peak (181 wpm), Parasocial Trust vs. Expertise, Eureka Heuristic (37% false-positive rate), and Outrage vs. Truth share drivers, paired with an interactive 3-Step Unfalsifiable Loop explorer.
+    5. Section 4 - Algorithm Fuel & "Nigerian Prince" Dual-Track Simulator: CES interaction weight chart + interactive slider modeling Cormac Herley's False-Positive Screening economics, showing how front-end absurdity fuels public algorithm engagement (Left Track) while purifying private monetization buyers (Right Track) and triggering regulatory circuit breakers.
+    6. Section 5 - 30-Second Reverse-Engineering Checklist: Interactive 5-question diagnostic audit tool generating a real-time structural profile of any cognitive content.
+  -->
+
+  <!-- Visualization & Content Choices:
+    - Four-Layer Coupled Architecture -> Goal: Organize -> Interactive HTML/CSS Gear Cards -> Click any layer to inspect core mechanisms and failure modes -> No SVG/Mermaid used.
+    - Blogger Archetype Matrix -> Goal: Compare -> Interactive Tab Switcher + Dynamic Metric Cards -> Switch between 4 archetypes to compare cases (e.g., 吃瓜蒙主 5.479M followers, 张琦 9M in 20 days, 李一舟 50M RMB) -> Vanilla JS state update.
+    - Speech Rate vs. Persuasion & Retention -> Goal: Change/Compare -> Dual-curve Line Chart (Chart.js Canvas) -> Shows persuasion peaking at 181 wpm while cognitive elaboration drops -> Chart.js with responsive container.
+    - Cognitive Shortcuts & Emotion Drivers -> Goal: Compare -> Horizontal Bar Chart (Chart.js Canvas) -> Contrasts standardized effect sizes (PSR beta=0.435, Outrage beta=0.25 vs Truth beta=-0.08, Confidence d=0.25) -> Chart.js with custom 16-char label wrapping.
+    - Platform CES Weight Distribution -> Goal: Inform -> Doughnut Chart (Chart.js Canvas) -> Visualizes algorithmic bias toward high-arousal actions (Follow=8, Comment=4, Share=4 vs Like/Collect=1) -> Chart.js Canvas.
+    - Absurdity Screening & Dual-Track Simulator -> Goal: Relationships -> Interactive Range Slider + Real-time Bar/Metric Output -> Simulates Herley's False-Positive filtering, public outrage amplification (500 to 30M views), and regulatory ban risk -> Vanilla JS dynamic model.
+    - 30-Second Audit Checklist -> Goal: Organize/Apply -> Interactive 5-dimension toggle evaluator -> Computes structural risk & monetization intent profile -> Vanilla JS.
+  -->
+
+  <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+  <nav class="sticky top-0 z-50 bg-[#FAF8F5]/95 backdrop-blur border-b border-stone-200">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between">
+      <div class="flex items-center space-x-2">
+        <span class="inline-block w-3 h-3 rounded-sm bg-amber-600"></span>
+        <span class="font-bold text-slate-900 tracking-tight text-sm sm:text-base">认知内容解构实验室</span>
+      </div>
+      <div class="hidden md:flex items-center space-x-6 text-xs font-medium text-stone-600">
+        <a href="#sec-architecture" class="hover:text-amber-700 transition">四层耦合机器</a>
+        <a href="#sec-framing" class="hover:text-amber-700 transition">心理模具实验室</a>
+        <a href="#sec-expression" class="hover:text-amber-700 transition">表达工程数据舱</a>
+        <a href="#sec-algorithm" class="hover:text-amber-700 transition">算法与筛子模拟</a>
+        <a href="#sec-audit" class="hover:text-amber-700 transition">30秒解剖清单</a>
+      </div>
+      <a href="#sec-audit" class="text-xs px-3 py-1.5 rounded-full bg-slate-900 text-white font-medium hover:bg-amber-700 transition">
+        实战检测
+      </a>
+    </div>
+  </nav>
+
+  <header class="max-w-6xl mx-auto px-4 sm:px-6 pt-10 pb-8 md:pt-14 md:pb-12">
+    <div class="glass-card rounded-2xl p-6 sm:p-10 border-l-4 border-l-amber-600">
+      <div class="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-xs font-semibold mb-4">
+        <span>传播动力学 · 认知心理学 · 商业筛选经济学</span>
+      </div>
+      <h1 class="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight leading-tight mb-4">
+        认知型博主的底层运转机制：<br class="hidden sm:inline" />
+        <span class="text-amber-700">为什么“编造与反常识”也能稳定爆火？</span>
+      </h1>
+      <p class="text-stone-600 text-sm sm:text-base leading-relaxed max-w-4xl mb-6">
+        剥离对错与道德评判，无论是严谨财经科普、商业思维导师，还是博主自己内心根本不信的“西方伪史论”，背后都运转着同一套高度稳定的四层耦合机器。它交易的核心产品并非“客观知识”，而是<strong class="text-slate-900">低门槛的认知确定感、高唤醒的情绪反馈与身份优越感</strong>。
+      </p>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-4 border-t border-stone-100">
+        <div class="bg-stone-50 rounded-xl p-4">
+          <div class="text-xs text-stone-500 font-medium mb-1">核心发现一：选题真相</div>
+          <div class="text-sm font-bold text-slate-900">表层题材可冷可热，底层必对标心理刚需</div>
+          <p class="text-xs text-stone-600 mt-1">通过“框架重构”，将任意冷门史料或技术概念浇筑为消除焦虑、提供独特感的标准模具。</p>
+        </div>
+        <div class="bg-stone-50 rounded-xl p-4">
+          <div class="text-xs text-stone-500 font-medium mb-1">核心发现二：信任替代</div>
+          <div class="text-sm font-bold text-slate-900">拟社会熟人感与顿悟错觉压倒客观资质</div>
+          <p class="text-xs text-stone-600 mt-1">快语速、高确定性与口语陪伴感抑制慢速逻辑核查，让大脑将“顺滑感”误判为“真理”。</p>
+        </div>
+        <div class="bg-stone-50 rounded-xl p-4">
+          <div class="text-xs text-stone-500 font-medium mb-1">核心发现三：荒谬经济学</div>
+          <div class="text-sm font-bold text-slate-900">反常识断言是公域引擎，也是私域筛子</div>
+          <p class="text-xs text-stone-600 mt-1">理性观众的打假评论贡献算法推流（左轨），留存的轻信受众实现高转化变现（右轨）。</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 space-y-14 pb-20">
+
+    <section id="sec-architecture" class="scroll-mt-20">
+      <div class="mb-6">
+        <span class="text-xs font-bold uppercase tracking-wider text-amber-700">01 / 系统总览与赛道对比</span>
+        <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">四层耦合机器：不同赛道只是“参数旋钮”的差异</h2>
+        <p class="text-sm text-stone-600 mt-2 leading-relaxed max-w-4xl">
+          本节展示认知型内容背后的通用四层运转架构。在传播动力学中，“内容真实度”与“机制完整度”完全解耦：点击下方四个齿轮层级可查看各环节的运转原理；切换下方的四种典型博主类别，可对比不同赛道如何调节各自的参数配置与公开案例数据。
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-3 mb-4" id="gear-cards">
+        <button data-gear="0" class="gear-btn text-left p-4 rounded-xl border-2 border-amber-600 bg-white shadow-sm transition">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-800">第一层 · 需求引擎</span>
+            <span class="text-lg">🧠</span>
+          </div>
+          <div class="font-bold text-slate-900 text-sm">心理刚需与框架重构</div>
+          <div class="text-xs text-stone-500 mt-1">把冷门素材装入恒定心理模具</div>
+        </button>
+
+        <button data-gear="1" class="gear-btn text-left p-4 rounded-xl border border-stone-200 bg-white hover:border-amber-400 transition">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold px-2 py-0.5 rounded bg-stone-100 text-stone-700">第二层 · 表达工程</span>
+            <span class="text-lg">🎙️</span>
+          </div>
+          <div class="font-bold text-slate-900 text-sm">认知捷径与叙事闭环</div>
+          <div class="text-xs text-stone-500 mt-1">制造顿悟错觉并绕过理性核查</div>
+        </button>
+
+        <button data-gear="2" class="gear-btn text-left p-4 rounded-xl border border-stone-200 bg-white hover:border-amber-400 transition">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold px-2 py-0.5 rounded bg-stone-100 text-stone-700">第三层 · 算法杠杆</span>
+            <span class="text-lg">⚡</span>
+          </div>
+          <div class="font-bold text-slate-900 text-sm">互动燃料与负反馈失效</div>
+          <div class="text-xs text-stone-500 mt-1">打假对骂反成千万级流量助推器</div>
+        </button>
+
+        <button data-gear="3" class="gear-btn text-left p-4 rounded-xl border border-stone-200 bg-white hover:border-amber-400 transition">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold px-2 py-0.5 rounded bg-stone-100 text-stone-700">第四层 · 商业筛选</span>
+            <span class="text-lg">📐</span>
+          </div>
+          <div class="font-bold text-slate-900 text-sm">假阳性提纯与矩阵工业</div>
+          <div class="text-xs text-stone-500 mt-1">荒谬劝退怀疑者，留下高转化买家</div>
+        </button>
+      </div>
+
+      <div id="gear-detail-panel" class="glass-card rounded-xl p-5 mb-8 bg-stone-50/70">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-stone-200">
+          <h3 id="gear-title" class="font-bold text-slate-900 text-base">第一层：心理刚需与框架重构（Framing）</h3>
+          <span id="gear-badge" class="text-xs font-medium text-amber-800 bg-amber-100/80 px-2.5 py-1 rounded-md self-start">核心机制：控制感代偿 + 独特需求 + 群体归因</span>
+        </div>
+        <p id="gear-desc" class="text-sm text-stone-700 mt-3 leading-relaxed">
+          受众并非天然关心某张古地图或某个技术参数。博主通过 Entman 框架的“选择与凸显”功能，剪掉复杂的历史或技术背景，将素材重新编码为“你正处于信息盲区危机中（焦虑）— 背后存在单一隐秘规律（确定感）— 只有少数清醒者看穿了它（独特感）”，从而在 3 秒内触发“应知而未知”的注意力钩子。
+        </p>
+      </div>
+
+      <div class="glass-card rounded-2xl p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+          <div>
+            <h3 class="font-bold text-slate-900 text-base">四大认知博主赛道参数对照台</h3>
+            <p class="text-xs text-stone-500 mt-0.5">点击切换赛道，查看公开案例数据与底层参数配置</p>
+          </div>
+          <div class="flex flex-wrap gap-2" id="archetype-tabs">
+            <button data-arch="practical" class="arch-btn tab-active px-3 py-1.5 rounded-lg text-xs font-semibold transition">通俗硬核解释型</button>
+            <button data-arch="suspense" class="arch-btn tab-inactive px-3 py-1.5 rounded-lg text-xs font-semibold transition">悬念替代假说型</button>
+            <button data-arch="business" class="arch-btn tab-inactive px-3 py-1.5 rounded-lg text-xs font-semibold transition">商业焦虑变现型</button>
+            <button data-arch="pseudohistory" class="arch-btn tab-inactive px-3 py-1.5 rounded-lg text-xs font-semibold transition">伪史论极端情绪型</button>
+          </div>
+        </div>
+
+        <div id="archetype-content" class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="lg:col-span-1 bg-stone-50 rounded-xl p-5 border border-stone-200/80 flex flex-col justify-between">
+            <div>
+              <div class="text-xs font-bold text-amber-700 uppercase mb-1">公开代表案例与量级</div>
+              <div id="arch-cases" class="text-lg font-extrabold text-slate-900 mb-2">小Lin说、罗翔等</div>
+              <div id="arch-metrics" class="inline-block text-xs font-semibold bg-white border border-stone-200 text-slate-800 px-2.5 py-1 rounded-md mb-4">
+                高完播 · 高收藏 · 强长尾复看
+              </div>
+              <div class="text-xs text-stone-500 font-medium mb-1">表层题材来源</div>
+              <p id="arch-topic" class="text-sm text-slate-800 font-medium">宏观经济、金融事件、法律案例（大众“应知而未知”的现实议题）</p>
+            </div>
+            <div class="mt-4 pt-3 border-t border-stone-200 text-xs text-stone-500" id="arch-note">
+              注：内容具备事实与专业根基，依靠叙事转译放大传播效率。
+            </div>
+          </div>
+
+          <div class="lg:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="p-4 rounded-xl border border-stone-200 bg-white">
+              <div class="text-xs font-bold text-teal-700 mb-1">① 核心心理代偿</div>
+              <p id="arch-psych" class="text-sm text-stone-700 leading-relaxed">降低复杂世界理解门槛的“顿悟快感”，获得掌控宏观与规则的确定感。</p>
+            </div>
+            <div class="p-4 rounded-xl border border-stone-200 bg-white">
+              <div class="text-xs font-bold text-amber-700 mb-1">② 关键包装与表达手段</div>
+              <p id="arch-expr" class="text-sm text-stone-700 leading-relaxed">故事化类比、生活场景降维转译、打破专家严肃形象的段子风格。</p>
+            </div>
+            <div class="p-4 rounded-xl border border-stone-200 bg-white">
+              <div class="text-xs font-bold text-rose-700 mb-1">③ 主要算法燃料</div>
+              <p id="arch-algo" class="text-sm text-stone-700 leading-relaxed">高完播率、高实用收藏与好友转发、强系列感与结构化章节。</p>
+            </div>
+            <div class="p-4 rounded-xl border border-stone-200 bg-white">
+              <div class="text-xs font-bold text-slate-800 mb-1">④ 核心变现路径</div>
+              <p id="arch-biz" class="text-sm text-stone-700 leading-relaxed">头部品牌商单、平台创作分成、衍生畅销出版物与通识课程。</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="sec-framing" class="scroll-mt-20">
+      <div class="mb-6">
+        <span class="text-xs font-bold uppercase tracking-wider text-amber-700">02 / 选题重构与心理动机</span>
+        <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">把万物装进心理模具：框架重构交互实验室</h2>
+        <p class="text-sm text-stone-600 mt-2 leading-relaxed max-w-4xl">
+          社会心理学研究（Douglas 等，2017；Whitson & Galinsky，2008；Imhoff & Lamberty，2017）表明，当现实不确定性上升时，人类会本能寻求三类心理代偿。在下方选择一个原本枯燥的冷门素材，再套用不同的心理模具，即可实时观察博主如何利用 Entman 框架（选择与凸显）将其改写为高点击标题与脚本钩子。
+        </p>
+      </div>
+
+      <div class="glass-card rounded-2xl p-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <div class="lg:col-span-5 space-y-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 uppercase mb-2">步骤 1：选择冷门/专业原始素材</label>
+              <div class="space-y-2" id="raw-material-group">
+                <button data-mat="map" class="mat-btn w-full text-left p-3 rounded-xl border-2 border-amber-600 bg-amber-50/40 text-xs sm:text-sm font-medium text-slate-900 transition">
+                  📜 素材 A：人教版历史教材宋辽插图将北京标为“南京”（辽南京析津府）
+                </button>
+                <button data-mat="ai" class="mat-btn w-full text-left p-3 rounded-xl border border-stone-200 bg-white hover:border-amber-400 text-xs sm:text-sm font-medium text-slate-700 transition">
+                  🤖 素材 B：大语言模型 API 调用与提示词工程（Prompt）官方文档
+                </button>
+                <button data-mat="ice" class="mat-btn w-full text-left p-3 rounded-xl border border-stone-200 bg-white hover:border-amber-400 text-xs sm:text-sm font-medium text-slate-700 transition">
+                  🗿 素材 C：末次冰期海平面变化与全球各地巨石建筑遗址年代学争议
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 uppercase mb-2">步骤 2：套用恒定底层心理模具</label>
+              <div class="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 gap-2" id="motive-group">
+                <button data-mot="control" class="mot-btn text-left p-3 rounded-xl border-2 border-teal-700 bg-teal-50/50 transition">
+                  <div class="text-xs font-bold text-teal-900">控制感代偿（虚幻模式感知）</div>
+                  <div class="text-[11px] text-teal-700 mt-0.5">消除混沌与未知恐惧，提供单一因果剧本</div>
+                </button>
+                <button data-mot="uniqueness" class="mot-btn text-left p-3 rounded-xl border border-stone-200 bg-white hover:border-teal-500 transition">
+                  <div class="text-xs font-bold text-slate-800">独特需求（稀缺信息所有权）</div>
+                  <div class="text-[11px] text-stone-500 mt-0.5">满足“我知道大众与教科书不知道的秘密”</div>
+                </button>
+                <button data-mot="defense" class="mot-btn text-left p-3 rounded-xl border border-stone-200 bg-white hover:border-teal-500 transition">
+                  <div class="text-xs font-bold text-slate-800">防御性归因与群体认同</div>
+                  <div class="text-[11px] text-stone-500 mt-0.5">将现实困境归咎于外部隐秘力量或信息封锁</div>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-7 bg-slate-900 text-stone-100 rounded-2xl p-6 flex flex-col justify-between min-h-[320px]">
+            <div>
+              <div class="flex items-center justify-between text-xs text-amber-400 font-semibold pb-3 border-b border-slate-700">
+                <span>FRAME OUTPUT · 爆款包装生成结果</span>
+                <span id="frame-tag">选择 + 语境省略</span>
+              </div>
+              <div class="mt-4">
+                <div class="text-xs text-slate-400 mb-1">吸睛爆款标题（3秒完播钩子）：</div>
+                <div id="frame-headline" class="text-lg sm:text-xl font-bold text-white leading-snug">
+                  “细思极恐！教材地图为何把北京标成‘南京’？一条被刻意隐藏千年的版图铁律！”
+                </div>
+              </div>
+              <div class="mt-4 bg-slate-800/80 rounded-xl p-4 border border-slate-700">
+                <div class="text-xs text-amber-300 font-semibold mb-1">Entman 四步框架拆解（省略了什么？）：</div>
+                <p id="frame-analysis" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                  <strong>刻意省略：</strong>省去了“辽代实行五京制，北京当时正是辽国陪都南京析津府”的基础断代史常识。<br/>
+                  <strong>心理代偿：</strong>将正常的行政区划沿革框定为“蓄意篡改的阴谋信号”，使原本枯燥的古地图瞬间转化为让受众感到“洞察大棋局”的控制感消费品。
+                </p>
+              </div>
+            </div>
+            <div class="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between text-[11px] text-slate-400">
+              <span>心理学依据：Douglas et al. (2017) 承诺满足而非真正消除焦虑</span>
+              <span class="text-amber-400">复购成瘾机制已激活</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="sec-expression" class="scroll-mt-20">
+      <div class="mb-6">
+        <span class="text-xs font-bold uppercase tracking-wider text-amber-700">03 / 认知心理学与说服工程</span>
+        <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">绕过理性审核：制造“听懂了”生理快感的量化机制</h2>
+        <p class="text-sm text-stone-600 mt-2 leading-relaxed max-w-4xl">
+          为什么观众面对逻辑漏洞百出的金句或伪史断言，不仅很少产生违和感，反而体验到“醍醐灌顶”？本节汇集近十余年认知与传播心理学实证数据，量化展示<strong class="text-slate-900">语速节律、拟社会亲密感、顿悟错觉与情绪唤醒</strong>如何替代慢速逻辑核查。
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+        <div class="glass-card rounded-2xl p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <h3 class="font-bold text-slate-900 text-base">语速与说服力、记忆留存的倒 U 型曲线</h3>
+              <span class="text-xs px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-semibold">N = 5,645 元分析</span>
+            </div>
+            <p class="text-xs text-stone-500 mb-4">
+              最佳记忆留存约在 150 词/分，但说服力在 181 词/分达到峰值——偏快语速既提升自信感知，又压缩大脑反驳弱论据的“刹车距离”。
+            </p>
+          </div>
+          <div class="chart-container">
+            <canvas id="speechRateChart"></canvas>
+          </div>
+          <div class="mt-3 text-[11px] text-stone-500 bg-stone-50 p-2.5 rounded-lg">
+            <strong>解读要点：</strong>当语速推高至 181 词/分附近并配合高频画面切换时，听众的认知精加工（Cognitive Elaboration）被显著抑制，来不及核查前提真伪。
+          </div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <h3 class="font-bold text-slate-900 text-base">短视频说服与转发的真实驱动权重</h3>
+              <span class="text-xs px-2 py-0.5 rounded bg-teal-100 text-teal-800 font-semibold">多篇实证效应量汇总</span>
+            </div>
+            <p class="text-xs text-stone-500 mb-4">
+              在信息流场景中，拟社会情感纽带（PSR）与道德愤怒对信任和转发的预测力显著压倒“客观专业度”与“信息真实度”。
+            </p>
+          </div>
+          <div class="chart-container">
+            <canvas id="heuristicChart"></canvas>
+          </div>
+          <div class="mt-3 text-[11px] text-stone-500 bg-stone-50 p-2.5 rounded-lg">
+            <strong>解读要点：</strong>《Science》(2024) 证实愤怒标题因果提升分享意愿（β=0.25），而内容是否真实无显著影响（β=-0.08, p=.29）。
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+        <div class="glass-card rounded-xl p-5 border-t-4 border-t-amber-500">
+          <div class="text-2xl font-extrabold text-slate-900">37.0%</div>
+          <div class="text-xs font-bold text-amber-800 mt-1">错误答案引发强烈“顿悟错觉”的比例</div>
+          <p class="text-xs text-stone-600 mt-2 leading-relaxed">
+            Laukkonen 等人的实验显示，1,124 次错误解法中有 417 次获得了高于正确答案均值的“Aha!”评分。顿悟感追踪的是“困惑骤降的陡峭度”，并触发认知闭合终止追问。
+          </p>
+        </div>
+        <div class="glass-card rounded-xl p-5 border-t-4 border-t-teal-600">
+          <div class="text-2xl font-extrabold text-slate-900">2.6 / 5.0</div>
+          <div class="text-xs font-bold text-teal-800 mt-1">空洞“伪深刻陈述”的平均深刻度评分</div>
+          <p class="text-xs text-stone-600 mt-2 leading-relaxed">
+            Pennycook 等 (2015) 与 Sperber“大师效应”指出，语法合规但实质空洞的高维造词（如“能量场”“降维打击”），绑定权威人设后会让听众把“没听懂”归因为“对方段位极高”。
+          </p>
+        </div>
+        <div class="glass-card rounded-xl p-5 border-t-4 border-t-rose-600">
+          <div class="text-2xl font-extrabold text-slate-900">ρ = -0.28</div>
+          <div class="text-xs font-bold text-rose-800 mt-1">网红信任度与商业意图识别的负相关</div>
+          <p class="text-xs text-stone-600 mt-2 leading-relaxed">
+            对话式口语表达与固定露脸陪伴建立起拟社会关系（PSR），即便受众看到赞助提示，情感信任依然会压制怀疑；在辟谣实验中，携带文献的专家可信度甚至低于普通用户。
+          </p>
+        </div>
+      </div>
+
+      <div class="glass-card rounded-2xl p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+          <div>
+            <h3 class="font-bold text-slate-900 text-base">防拆解护城河：三步不可证伪“叙事闭环”解剖</h3>
+            <p class="text-xs text-stone-500">点击每一步，查看伪史论与极端认知叙事如何把“外部反证”转化为“自我强化论据”</p>
+          </div>
+          <span class="text-xs font-semibold text-stone-500">RCMN 误导内容基准研究 + 伪史案例拆解</span>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4" id="loop-steps">
+          <button data-step="0" class="loop-btn text-left p-4 rounded-xl border-2 border-slate-900 bg-slate-900 text-white transition">
+            <div class="text-xs font-bold text-amber-400 mb-1">STEP 01 · 借壳背书</div>
+            <div class="font-bold text-sm mb-2">真实碎片打底</div>
+            <p class="text-xs text-slate-300 leading-relaxed">
+              开篇展示真实存在的古籍书名（如《永乐大典》）、考古遗址照片或教材截图，利用局部客观事实的公信力为整条视频建立初始信任锚点。
+            </p>
+          </button>
+          <button data-step="1" class="loop-btn text-left p-4 rounded-xl border border-stone-200 bg-white hover:border-slate-400 transition">
+            <div class="text-xs font-bold text-amber-700 mb-1">STEP 02 · 无依据跃迁</div>
+            <div class="font-bold text-slate-900 text-sm mb-2">偷换推论与高速灌输</div>
+            <p class="text-xs text-stone-600 leading-relaxed">
+              在真实碎片后无缝嫁接缺乏证据的惊人推论（如“郑和船队使用蒸汽机”“西方古史全系虚构”），配合密集旁白与笃定字幕阻断受众思考停顿。
+            </p>
+          </button>
+          <button data-step="2" class="loop-btn text-left p-4 rounded-xl border border-stone-200 bg-white hover:border-slate-400 transition">
+            <div class="text-xs font-bold text-rose-700 mb-1">STEP 03 · 免疫闭环</div>
+            <div class="font-bold text-slate-900 text-sm mb-2">预设不可证伪免疫盾</div>
+            <p class="text-xs text-stone-600 leading-relaxed">
+              预先将所有冲突文献与学者反驳定性为“后人伪造”或“学阀掩盖”。一旦接纳该前提，任何辟谣都会被内部吸收为“他们急着掩盖，正说明我说中了”。
+            </p>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section id="sec-algorithm" class="scroll-mt-20">
+      <div class="mb-6">
+        <span class="text-xs font-bold uppercase tracking-wider text-amber-700">04 / 算法放大与筛选经济学</span>
+        <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">为什么博主“自己都不信”，却能做大并赚钱？</h2>
+        <p class="text-sm text-stone-600 mt-2 leading-relaxed max-w-4xl">
+          微软研究院 Cormac Herley（2012）在《为什么尼日利亚骗子总说自己来自尼日利亚？》中证明：<strong class="text-slate-900">把前端故事编得明显违背常识，不是低级失误，而是剔除高成本“假阳性”受众的最优经济筛选</strong>。在短视频时代，这一机制进一步升级为“左右双轨套利”。
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-6">
+        <div class="lg:col-span-5 glass-card rounded-2xl p-6 flex flex-col justify-between">
+          <div>
+            <h3 class="font-bold text-slate-900 text-base mb-1">信息流交互权重与“负反馈失效”</h3>
+            <p class="text-xs text-stone-500 mb-4">
+              行业拆解的 CES 互动评分模型显示，关注、评论与转发权重远高于点赞；且算法无法区分“深度认同”与“愤怒打假”的语义方向。
+            </p>
+          </div>
+          <div class="chart-container" style="height: 250px;">
+            <canvas id="cesWeightChart"></canvas>
+          </div>
+          <div class="mt-4 bg-rose-50 border border-rose-200 rounded-xl p-3 text-xs text-rose-900">
+            <strong>60,000 倍流量杠杆实证：</strong>据公开专栏披露，一条粗糙的“大明统治欧洲”伪史视频因引发评论区剧烈对骂与高完播，在三天内从 <strong>500 次</strong>初始播放飙升至 <strong>3,000 万次</strong>。
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 glass-card rounded-2xl p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-stone-200">
+              <div>
+                <h3 class="font-bold text-slate-900 text-base">“荒谬筛子”与双轨套利动态模拟器</h3>
+                <p class="text-xs text-stone-500">拖动滑块调节内容“反常识/荒谬烈度”，观察公域流量、私域转化与封禁风险的联动变化</p>
+              </div>
+              <span id="absurdity-badge" class="text-xs font-bold px-3 py-1 rounded-full bg-amber-100 text-amber-900 self-start">
+                当前烈度：75%（高争议反常识）
+              </span>
+            </div>
+
+            <div class="my-5">
+              <div class="flex justify-between text-xs font-semibold text-stone-600 mb-2">
+                <span>10% 严谨科普（高逻辑密度）</span>
+                <span>50% 商业焦虑/悬念擦边</span>
+                <span>95% 一眼假极端伪史</span>
+              </div>
+              <input id="absurdity-slider" type="range" min="10" max="95" value="75" class="w-full h-2 bg-stone-200 rounded-lg cursor-pointer" />
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 my-4">
+              <div class="p-4 rounded-xl bg-stone-50 border border-stone-200">
+                <div class="flex items-center justify-between mb-1">
+                  <span class="text-xs font-bold text-teal-800">左轨：公域算法燃料（怀疑者贡献）</span>
+                  <span id="sim-left-score" class="text-sm font-extrabold text-teal-700">84 / 100</span>
+                </div>
+                <div class="w-full bg-stone-200 h-2 rounded-full overflow-hidden mb-2">
+                  <div id="sim-left-bar" class="bg-teal-600 h-full transition-all duration-300" style="width: 84%"></div>
+                </div>
+                <p id="sim-left-desc" class="text-xs text-stone-600">
+                  大量理性观众停下观看寻找漏洞并在评论区长篇反驳，大幅拉高完播率与评论比，免费撬动平台千万级推流。
+                </p>
+              </div>
+
+              <div class="p-4 rounded-xl bg-stone-50 border border-stone-200">
+                <div class="flex items-center justify-between mb-1">
+                  <span class="text-xs font-bold text-amber-800">右轨：私域受众提纯度（转化效率）</span>
+                  <span id="sim-right-score" class="text-sm font-extrabold text-amber-700">88%</span>
+                </div>
+                <div class="w-full bg-stone-200 h-2 rounded-full overflow-hidden mb-2">
+                  <div id="sim-right-bar" class="bg-amber-600 h-full transition-all duration-300" style="width: 88%"></div>
+                </div>
+                <p id="sim-right-desc" class="text-xs text-stone-600">
+                  高辨别力人群已被荒谬前提主动劝退，留存粉丝高度同质且怀疑成本极低，后端卖课与带货 ROI 达到峰值。
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-xl bg-slate-900 text-stone-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <div class="text-xs font-bold text-rose-400">外部断路器：平台治理与单号生命周期预警</div>
+              <p id="sim-risk-desc" class="text-xs text-slate-300 mt-0.5">
+                高烈度策略触发监管与平台封禁的概率极高（参考 2025—2026 年 50+ 伪史大V及“吃瓜蒙主”全网封禁案例），操盘手被迫转向“矩阵换号游击战”。
+              </p>
+            </div>
+            <div class="text-right shrink-0">
+              <div class="text-[11px] text-slate-400">单号安全周期</div>
+              <div id="sim-lifespan" class="text-base font-extrabold text-rose-400">极短（3—9个月）</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass-card rounded-2xl p-6">
+        <h3 class="font-bold text-slate-900 text-base mb-3">这套底层机器的三重结构性制约（稳定边界）</h3>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+          <div class="p-4 rounded-xl bg-stone-50 border border-stone-200">
+            <div class="font-bold text-slate-900 text-sm mb-1">1. 内容通胀与阈值单向升级</div>
+            <p class="text-stone-600 leading-relaxed">
+              AI 批量洗稿与矩阵赛马导致同质化泛滥，受众刺激阈值被不断抬高，迫使博主从“常规夸大”单向滑向“全盘阴谋化”，最终撞上合规红线。
+            </p>
+          </div>
+          <div class="p-4 rounded-xl bg-stone-50 border border-stone-200">
+            <div class="font-bold text-slate-900 text-sm mb-1">2. 拟社会信任的商业折旧悖论</div>
+            <p class="text-stone-600 leading-relaxed">
+              前端用顿悟错觉制造过高的“低成本逆袭”预期，后端标准化课程难以兑现现实跃迁，频繁变现最终激活受众的商业警觉并引发口碑反噬。
+            </p>
+          </div>
+          <div class="p-4 rounded-xl bg-stone-50 border border-stone-200">
+            <div class="font-bold text-slate-900 text-sm mb-1">3. 学术界界定的算法作用边界</div>
+            <p class="text-stone-600 leading-relaxed">
+              审计研究（Ledwich & Zaitsev; Hosseinmardi 等）表明，算法并非凭空洗脑的唯一决定因素，而是依据互动指标对人性既有偏好进行助燃的“鼓风机”。
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="sec-audit" class="scroll-mt-20">
+      <div class="mb-6">
+        <span class="text-xs font-bold uppercase tracking-wider text-amber-700">05 / 实战工具箱</span>
+        <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">30 秒逆向解剖清单：看穿任何一条认知爆款</h2>
+        <p class="text-sm text-stone-600 mt-2 leading-relaxed max-w-4xl">
+          面对任何一条让你感到“突然开窍”或“热血沸腾”的认知视频，无需陷入真假或道德争辩。勾选下方五个结构性检测项中符合该视频的特征，系统将自动生成该内容的底层运作画像。
+        </p>
+      </div>
+
+      <div class="glass-card rounded-2xl p-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-7 space-y-3" id="checklist-items">
+            <label class="flex items-start space-x-3 p-3.5 rounded-xl border border-stone-200 hover:bg-stone-50 cursor-pointer transition">
+              <input type="checkbox" class="audit-chk mt-1 w-4 h-4 rounded text-amber-600" value="1" checked />
+              <div>
+                <div class="text-sm font-bold text-slate-900">1. 心理锚点检测：交付“情绪代偿”而非客观分析</div>
+                <p class="text-xs text-stone-600 mt-0.5">视频主要在提供缓解焦虑的“简单确定感”、领先大众的“稀缺秘密感”，或卸下自责的“外部归因”。</p>
+              </div>
+            </label>
+
+            <label class="flex items-start space-x-3 p-3.5 rounded-xl border border-stone-200 hover:bg-stone-50 cursor-pointer transition">
+              <input type="checkbox" class="audit-chk mt-1 w-4 h-4 rounded text-amber-600" value="1" checked />
+              <div>
+                <div class="text-sm font-bold text-slate-900">2. 框架省略检测：刻意剪掉时间语境或反面证据</div>
+                <p class="text-xs text-stone-600 mt-0.5">只展示局部截图/古籍片段，却省略了产生该现象的具体朝代背景、统计分母或前置条件。</p>
+              </div>
+            </label>
+
+            <label class="flex items-start space-x-3 p-3.5 rounded-xl border border-stone-200 hover:bg-stone-50 cursor-pointer transition">
+              <input type="checkbox" class="audit-chk mt-1 w-4 h-4 rounded text-amber-600" value="1" />
+              <div>
+                <div class="text-sm font-bold text-slate-900">3. 表达剥离检测：去掉语速与配乐后缺乏具体机制（How/Why）</div>
+                <p class="text-xs text-stone-600 mt-0.5">把激昂配乐、偏快语速和“底层逻辑/降维打击”等高维词剥离成纯文本后，核心主张经不起一步具体追问。</p>
+              </div>
+            </label>
+
+            <label class="flex items-start space-x-3 p-3.5 rounded-xl border border-stone-200 hover:bg-stone-50 cursor-pointer transition">
+              <input type="checkbox" class="audit-chk mt-1 w-4 h-4 rounded text-amber-600" value="1" checked />
+              <div>
+                <div class="text-sm font-bold text-slate-900">4. 流量燃料检测：高赞评论区充斥情绪站队或激烈对骂</div>
+                <p class="text-xs text-stone-600 mt-0.5">热度主要不是靠实用笔记收藏，而是靠反常识断言挑动两拨人在评论区互撕贡献互动权重。</p>
+              </div>
+            </label>
+
+            <label class="flex items-start space-x-3 p-3.5 rounded-xl border border-stone-200 hover:bg-stone-50 cursor-pointer transition">
+              <input type="checkbox" class="audit-chk mt-1 w-4 h-4 rounded text-amber-600" value="1" />
+              <div>
+                <div class="text-sm font-bold text-slate-900">5. 筛子终点检测：主页/置顶指向低价引流课、私域或橱窗带货</div>
+                <p class="text-xs text-stone-600 mt-0.5">内容荒谬到不打算说服理性者，而是利用怀疑者的反驳免费获客，筛选屏幕另一端的高转化认同者。</p>
+              </div>
+            </label>
+          </div>
+
+          <div class="lg:col-span-5 bg-stone-50 rounded-2xl p-6 border border-stone-200 flex flex-col justify-between">
+            <div>
+              <div class="text-xs font-bold uppercase tracking-wider text-stone-500">结构诊断结果</div>
+              <div class="flex items-baseline space-x-2 mt-2">
+                <span id="audit-count" class="text-4xl font-extrabold text-amber-700">3</span>
+                <span class="text-sm font-bold text-slate-700">/ 5 项机制特征命中</span>
+              </div>
+              <div id="audit-verdict-title" class="text-base font-bold text-slate-900 mt-3">
+                中高度“强框架与情绪驱动型”认知内容
+              </div>
+              <p id="audit-verdict-desc" class="text-xs sm:text-sm text-stone-600 mt-2 leading-relaxed">
+                该内容已深度运用心理代偿模具与算法互动燃料。它提供的是高度压缩的“认知确定感”或“情绪共鸣”，建议对其因果链条进行去语境还原，切勿将“听懂的快感”直接等同于客观事实。
+              </p>
+            </div>
+
+            <div class="mt-6 pt-4 border-t border-stone-200">
+              <div class="text-xs font-semibold text-slate-700 mb-2">建议防御动作：</div>
+              <ul id="audit-actions" class="text-xs text-stone-600 space-y-1.5 list-disc list-inside">
+                <li>追问一句：“如果这个结论成立，它的具体中间因果机制是什么？”</li>
+                <li>避免在愤怒情绪下转发或长篇评论，防止免费充当算法燃料。</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="border-t border-stone-200 bg-white py-8">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-stone-500">
+      <div>
+        基于认知与社会心理学实证研究、平台算法审计与公开案例拆解构建
+      </div>
+      <div>
+        注：平台内部推荐权重源自行业运营拆解；部分伪史变现单价因公开调查未披露未作具体数字推断。
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const gearData = [
+      {
+        title: "第一层：心理刚需与框架重构（Framing）",
+        badge: "核心机制：控制感代偿 + 独特需求 + 群体归因",
+        desc: "受众并非天然关心某张古地图或某个技术参数。博主通过 Entman 框架的“选择与凸显”功能，剪掉复杂的历史或技术背景，将素材重新编码为“你正处于信息盲区危机中（焦虑）— 背后存在单一隐秘规律（确定感）— 只有少数清醒者看穿了它（独特感）”，从而在 3 秒内触发“应知而未知”的注意力钩子。"
+      },
+      {
+        title: "第二层：表达工程与认知捷径（Cognitive Heuristics）",
+        badge: "核心机制：顿悟错觉 + 大师效应 + 拟社会关系",
+        desc: "信息流场景下大脑依赖元认知流畅感而非慢速逻辑核查。博主利用“先设悬念再给单一归因”人为制造顿悟错觉（Aha! Heuristic），配合约 181 词/分的偏快语速、高确定性断言、高维造词（大师效应）以及熟人陪伴感（PSR），让受众产生“醍醐灌顶”的生理快感并终止进一步核查。"
+      },
+      {
+        title: "第三层：算法放大与负反馈失效（Algorithmic Amplification）",
+        badge: "核心机制：完播与评论权重 + 道德愤怒传播",
+        desc: "推荐算法不辨真假、只认完播率与高权重互动（评论、转发、关注）。理性观众为找漏洞而反复回看并长篇打假，反而大幅推高完播与评论比；算法无法识别反驳的负面语义，将其判定为高粘性内容并送入千万级流量池。"
+      },
+      {
+        title: "第四层：商业筛选与去信念化工业（False-Positive Screening）",
+        badge: "核心机制：尼日利亚王子经济学 + AI矩阵流水线",
+        desc: "明显违背常识的荒谬断言充当了零边际成本的“受众筛子”：主动劝退高辨别力、低转化率的怀疑者，将留存粉丝提纯为极易买单的高转化受众。配合多账号矩阵赛马与生成式 AI 批量生产脚本，创作者自身是否相信内容在 ROI 公式中的权重为零。"
+      }
+    ];
+
+    const archetypeData = {
+      practical: {
+        cases: "小Lin说、罗翔等",
+        metrics: "高完播 · 高收藏 · 强长尾复看",
+        topic: "宏观经济、金融事件、法律案例（大众“应知而未知”的现实议题）",
+        note: "注：内容具备事实与专业根基，依靠叙事转译放大传播效率。",
+        psych: "降低复杂世界理解门槛的“顿悟快感”，获得掌控宏观与规则的确定感。",
+        expr: "故事化类比、生活场景降维转译、打破专家严肃形象的段子风格。",
+        algo: "高完播率、高实用收藏与好友转发、强系列感与结构化章节。",
+        biz: "头部品牌商单、平台创作分成、衍生畅销出版物与通识课程。"
+      },
+      suspense: {
+        cases: "老高与小茉、Graham Hancock",
+        metrics: "YouTube 订阅超 600 万 / 单期播客达 2,700 万播放",
+        topic: "未解之谜、失落文明、亚特兰蒂斯、前沿奇闻（本身偏冷门）",
+        note: "注：以“反主流假说 + 陪伴聊天”构建高粘性拟社会社群。",
+        psych: "逃离平庸日常的惊奇感，“主流教科书可能错了”的独特认知体验。",
+        expr: "聊天陪伴式拟社会互动、“数据+故事+反主流专家”的长叙事框架。",
+        algo: "超长停留时长、高粘性社群复看与跨平台主动搜索。",
+        biz: "平台广告分成、频道会员订阅、图书与周边衍生推荐。"
+      },
+      business: {
+        cases: "张琦、李一舟等（公开媒体拆解案例）",
+        metrics: "20 天涨粉 900 万（张琦）/ 199 元 AI 课年销约 25 万套（李一舟）",
+        topic: "创业赚钱、商业底层逻辑、AI 时代风口（强现实焦虑痛点）",
+        note: "注：销量与涨粉数据引自科技媒体与第三方平台公开引用报道。",
+        psych: "弥补信息差、缓解时代掉队恐慌、获得“低成本逆袭”的控制感。",
+        expr: "复杂技术大白话转译、高确定性金句切片、线下演讲权威场景。",
+        algo: "数十个矩阵账号批量赛马测试、千川付费投流放大高转化切片。",
+        biz: "低价引流课（如 199 元）、高价线下/进阶课程、私域社群变现。"
+      },
+      pseudohistory: {
+        cases: "吃瓜蒙主、生民无疆等（已封禁账号）",
+        metrics: "封禁前粉丝约 547.9 万（一度超 550 万），2026 年 3 月全网封禁",
+        topic: "中外古史、古籍文物、教科书细节（极易去语境化的碎片）",
+        note: "注：公开调查证实存在卖课与挂车带货，具体单价与总额未公开披露。",
+        psych: "群体自豪与防御性归因、“看穿百年骗局”的极强独特优越感。",
+        expr: "真实碎片打底 + 极速旁白高确定断言 + “后人伪造”不可证伪闭环。",
+        algo: "极端反常识引发的超高完播率与评论区支持者/打假者剧烈对骂。",
+        biz: "极端内容筛选提纯高转化受众后，私域卖课或橱窗挂车卖书/日用品。"
+      }
+    };
+
+    const framingMatrix = {
+      map: {
+        control: {
+          tag: "选择 + 断代语境省略 · 制造大棋局控制感",
+          headline: "“细思极恐！教材地图为何把北京标成‘南京’？一条被刻意隐藏千年的版图铁律！”",
+          analysis: "<strong>刻意省略：</strong>省去了“辽代实行五京制，北京当时正是辽国陪都南京析津府”的基础断代史常识。<br/><strong>心理代偿：</strong>将正常的行政区划沿革框定为“蓄意篡改的阴谋信号”，使原本枯燥的古地图瞬间转化为让受众感到“洞察大棋局”的控制感消费品。"
+        },
+        uniqueness: {
+          tag: "凸显局部细节 · 兜售稀缺信息所有权",
+          headline: "“99% 的人翻过这页教材却从没发现：这一个地名标注，暴露了教科书不敢写的秘密！”",
+          analysis: "<strong>刻意省略：</strong>省略了历史地图集图例说明与通史常识。<br/><strong>心理代偿：</strong>精准激发受众的“独特需求”（Need for Uniqueness）——让普通观众无需研读史料，只需刷完 60 秒视频就能获得“比绝大多数人更清醒”的智力优越感。"
+        },
+        defense: {
+          tag: "外群体归因 · 激活群体防御与认同",
+          headline: "“是谁在偷偷改写我们的历史坐标？看懂这张宋辽地图，才明白文化话语权争夺有多残酷！”",
+          analysis: "<strong>刻意省略：</strong>省略了学术界对古代都城名称演变的客观考据共识。<br/><strong>心理代偿：</strong>将复杂历史演变转化为“我们 vs 外部篡改者”的二元对立，利用群体自恋与防御性归因瞬间点燃评论区情绪共鸣。"
+        }
+      },
+      ai: {
+        control: {
+          tag: "去技术原理化 · 兜售低门槛逆袭确定感",
+          headline: "“别再死磕技术了！AI 时代正在淘汰中间人，普通人用这 3 个底层逻辑就能实现降维打击！”",
+          analysis: "<strong>刻意省略：</strong>省去了大模型概率生成机制、算力成本与真实商业落地壁垒。<br/><strong>心理代偿：</strong>面对技术剧变引发的职场失控感，提供一套工整、无噪音的单一因果剧本，帮助受众快速缓解掉队焦虑。"
+        },
+        uniqueness: {
+          tag: "信息差包装 · 制造圈层准入幻觉",
+          headline: "“硅谷顶级玩家绝不外传的 AI 创富秘密：为什么大多数人用 AI 只能聊天，少数人却在印钞？”",
+          analysis: "<strong>刻意省略：</strong>将公开可见的提示词模板包装成“少数人掌握的机密信息差”。<br/><strong>心理代偿：</strong>迎合受众对稀缺信息的占有欲，通过“大师效应”造词让观众把晦涩概念误判为高段位商业机密。"
+        },
+        defense: {
+          tag: "外部阶层归因 · 卸下个体挫败压力",
+          headline: "“你赚不到钱不是不够努力，而是既得利益者正在用 AI 信息差把普通人挡在门外！”",
+          analysis: "<strong>刻意省略：</strong>省略了市场竞争规律与技能积累周期。<br/><strong>心理代偿：</strong>通过外部归因有效缓解受众的自我归责压力，将“购买认知课程”框定为打破外部封锁的唯一解药。"
+        }
+      },
+      ice: {
+        control: {
+          tag: "虚幻模式感知 · 串联孤立遗址",
+          headline: "“跨越三大洲的巨石切口竟然完全一致！史前超级文明的统一法则终于被破译了！”",
+          analysis: "<strong>刻意省略：</strong>省略了不同文明独立演化出相似石工技术的力学共性与碳十四断代证据。<br/><strong>心理代偿：</strong>在跨地域、跨年代的孤立遗迹之间强行建立单一连贯因果（虚幻模式感知），用“失落超文明”填补认知空白。"
+        },
+        uniqueness: {
+          tag: "挑战主流权威 · 赋予觉醒者身份",
+          headline: "“主流考古界为何集体沉默？这组末次冰期海平面数据，可能推翻整本人类起源教科书！”",
+          analysis: "<strong>刻意省略：</strong>省略了主流地质与考古学界对该假说的具体同行评议反驳。<br/><strong>心理代偿：</strong>实验证实，当观点被呈现为“仅有少数觉醒者支持、遭到主流打压”时，高独特需求受众的认同度反而显著上升。"
+        },
+        defense: {
+          tag: "学阀阴谋论 · 构建不可证伪闭环",
+          headline: "“僵化的学术既得利益集团正在掩盖真相！只要提出质疑就会被封杀的古代科技之谜！”",
+          analysis: "<strong>刻意省略：</strong>将正常的学术证据审查曲解为“利益集团打压”。<br/><strong>心理代偿：</strong>提前预设免疫盾牌，使后续任何专业考古学家的科普辟谣都被受众自动解读为“掩盖真相的铁证”。"
+        }
+      }
+    };
+
+    document.querySelectorAll('.gear-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const idx = parseInt(btn.dataset.gear, 10);
+        document.querySelectorAll('.gear-btn').forEach(b => {
+          b.classList.remove('border-2', 'border-amber-600', 'shadow-sm');
+          b.classList.add('border', 'border-stone-200');
+        });
+        btn.classList.remove('border', 'border-stone-200');
+        btn.classList.add('border-2', 'border-amber-600', 'shadow-sm');
+        document.getElementById('gear-title').textContent = gearData[idx].title;
+        document.getElementById('gear-badge').textContent = gearData[idx].badge;
+        document.getElementById('gear-desc').textContent = gearData[idx].desc;
+      });
+    });
+
+    document.querySelectorAll('.arch-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.arch;
+        document.querySelectorAll('.arch-btn').forEach(b => {
+          b.classList.remove('tab-active');
+          b.classList.add('tab-inactive');
+        });
+        btn.classList.remove('tab-inactive');
+        btn.classList.add('tab-active');
+        const d = archetypeData[key];
+        document.getElementById('arch-cases').textContent = d.cases;
+        document.getElementById('arch-metrics').textContent = d.metrics;
+        document.getElementById('arch-topic').textContent = d.topic;
+        document.getElementById('arch-note').textContent = d.note;
+        document.getElementById('arch-psych').textContent = d.psych;
+        document.getElementById('arch-expr').textContent = d.expr;
+        document.getElementById('arch-algo').textContent = d.algo;
+        document.getElementById('arch-biz').textContent = d.biz;
+      });
+    });
+
+    let currentMat = 'map';
+    let currentMot = 'control';
+
+    function updateFramingOutput() {
+      const res = framingMatrix[currentMat][currentMot];
+      document.getElementById('frame-tag').textContent = res.tag;
+      document.getElementById('frame-headline').textContent = res.headline;
+      document.getElementById('frame-analysis').innerHTML = res.analysis;
+    }
+
+    document.querySelectorAll('.mat-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentMat = btn.dataset.mat;
+        document.querySelectorAll('.mat-btn').forEach(b => {
+          b.classList.remove('border-2', 'border-amber-600', 'bg-amber-50/40', 'text-slate-900');
+          b.classList.add('border', 'border-stone-200', 'bg-white', 'text-slate-700');
+        });
+        btn.classList.remove('border', 'border-stone-200', 'bg-white', 'text-slate-700');
+        btn.classList.add('border-2', 'border-amber-600', 'bg-amber-50/40', 'text-slate-900');
+        updateFramingOutput();
+      });
+    });
+
+    document.querySelectorAll('.mot-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentMot = btn.dataset.mot;
+        document.querySelectorAll('.mot-btn').forEach(b => {
+          b.classList.remove('border-2', 'border-teal-700', 'bg-teal-50/50');
+          b.classList.add('border', 'border-stone-200', 'bg-white');
+        });
+        btn.classList.remove('border', 'border-stone-200', 'bg-white');
+        btn.classList.add('border-2', 'border-teal-700', 'bg-teal-50/50');
+        updateFramingOutput();
+      });
+    });
+
+    document.querySelectorAll('.loop-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.loop-btn').forEach(b => {
+          b.classList.remove('border-2', 'border-slate-900', 'bg-slate-900', 'text-white');
+          b.classList.add('border', 'border-stone-200', 'bg-white');
+          b.querySelector('div:nth-child(2)').classList.add('text-slate-900');
+          b.querySelector('p').classList.remove('text-slate-300');
+          b.querySelector('p').classList.add('text-stone-600');
+        });
+        btn.classList.remove('border', 'border-stone-200', 'bg-white');
+        btn.classList.add('border-2', 'border-slate-900', 'bg-slate-900', 'text-white');
+        btn.querySelector('div:nth-child(2)').classList.remove('text-slate-900');
+        btn.querySelector('p').classList.remove('text-stone-600');
+        btn.querySelector('p').classList.add('text-slate-300');
+      });
+    });
+
+    const slider = document.getElementById('absurdity-slider');
+    slider.addEventListener('input', () => {
+      const val = parseInt(slider.value, 10);
+      const leftFuel = Math.min(98, Math.round(25 + val * 0.78));
+      const rightPurify = Math.min(96, Math.round(18 + val * 0.92));
+
+      document.getElementById('sim-left-score').textContent = `${leftFuel} / 100`;
+      document.getElementById('sim-left-bar').style.width = `${leftFuel}%`;
+      document.getElementById('sim-right-score').textContent = `${rightPurify}%`;
+      document.getElementById('sim-right-bar').style.width = `${rightPurify}%`;
+
+      if (val < 35) {
+        document.getElementById('absurdity-badge').textContent = `当前烈度：${val}%（严谨硬核科普）`;
+        document.getElementById('sim-left-desc').textContent = "理性受众认可度高但情绪冲突弱，评论区对骂极少，依靠实用收藏实现温和长尾传播，冷启动爆发力受限。";
+        document.getElementById('sim-right-desc').textContent = "高辨别力受众大量留存并反复比价核查，后端高客单价转化沟通成本极高，筛子效应几乎未启动。";
+        document.getElementById('sim-lifespan').textContent = "长期稳健（3年以上）";
+        document.getElementById('sim-lifespan').className = "text-base font-extrabold text-teal-400";
+        document.getElementById('sim-risk-desc').textContent = "符合平台主流价值与合规要求，无封禁断路风险，适合长期积累品牌资产与高客单价信任。";
+      } else if (val < 68) {
+        document.getElementById('absurdity-badge').textContent = `当前烈度：${val}%（商业焦虑/悬念擦边）`;
+        document.getElementById('sim-left-desc').textContent = "制造强信息差焦虑与悬念，引发适度争议与高完播，配合矩阵切片与付费投流可实现快速起号。";
+        document.getElementById('sim-right-desc').textContent = "筛选出对“捷径与逆袭”高度渴望的焦虑受众，适合 199 元低价引流课与私域社群批量转化。";
+        document.getElementById('sim-lifespan').textContent = "中等（1—2年，易受口碑反噬）";
+        document.getElementById('sim-lifespan').className = "text-base font-extrabold text-amber-400";
+        document.getElementById('sim-risk-desc').textContent = "主要制约来自“拟社会信任折旧”——当后端课程交付无法兑现前端夸大预期时，易爆发退费与舆论反噬。";
+      } else {
+        document.getElementById('absurdity-badge').textContent = `当前烈度：${val}%（高争议反常识/伪史）`;
+        document.getElementById('sim-left-desc').textContent = "大量理性观众停下观看寻找漏洞并在评论区长篇反驳，大幅拉高完播率与评论比，免费撬动平台千万级推流。";
+        document.getElementById('sim-right-desc').textContent = "高辨别力人群已被荒谬前提主动劝退，留存粉丝高度同质且怀疑成本极低，后端卖课与带货 ROI 达到峰值。";
+        document.getElementById('sim-lifespan').textContent = "极短（3—9个月）";
+        document.getElementById('sim-lifespan').className = "text-base font-extrabold text-rose-400";
+        document.getElementById('sim-risk-desc').textContent = "高烈度策略触发监管与平台封禁的概率极高（参考 2025—2026 年 50+ 伪史大V及“吃瓜蒙主”全网封禁案例），操盘手被迫转向“矩阵换号游击战”。";
+      }
+    });
+
+    function updateAuditResult() {
+      const checked = document.querySelectorAll('.audit-chk:checked').length;
+      document.getElementById('audit-count').textContent = checked;
+      const titleEl = document.getElementById('audit-verdict-title');
+      const descEl = document.getElementById('audit-verdict-desc');
+      const actionsEl = document.getElementById('audit-actions');
+
+      if (checked <= 1) {
+        titleEl.textContent = "低机制操控 · 偏向常规信息或严谨科普内容";
+        descEl.textContent = "该内容较少依赖情绪煽动与框架裁剪，信息密度相对完整。可重点关注其信源出处与论证逻辑本身。";
+        actionsEl.innerHTML = "<li>核对关键数据是否标注原始研究或一手信源。</li><li>可作为常规信息参考，保持正常的独立审视即可。</li>";
+      } else if (checked <= 3) {
+        titleEl.textContent = "中高度“强框架与情绪驱动型”认知内容";
+        descEl.textContent = "该内容已深度运用心理代偿模具与算法互动燃料。它提供的是高度压缩的“认知确定感”或“情绪共鸣”，切勿将“听懂的快感”直接等同于客观事实。";
+        actionsEl.innerHTML = "<li>追问一句：“如果这个结论成立，它的具体中间因果机制是什么？”</li><li>避免在愤怒或焦虑情绪下转发或长篇评论，防止免费充当算法燃料。</li>";
+      } else {
+        titleEl.textContent = "极高浓度“双轨套利与受众提纯”工业化内容";
+        descEl.textContent = "五层检测高度命中！该内容极可能经过刻意去语境化与反常识包装，其核心目的不是科普，而是利用争议撬动公域流量，并为后端商业变现精准提纯高转化受众。";
+        actionsEl.innerHTML = "<li>立即停止在评论区反驳打假——你的每条反驳都在帮对方买流量。</li><li>警惕任何引导至私域、高价思维课或“揭秘内部资料”的变现入口。</li>";
+      }
+    }
+
+    document.querySelectorAll('.audit-chk').forEach(chk => {
+      chk.addEventListener('change', updateAuditResult);
+    });
+
+    function wrapLabel(str, maxLen = 10) {
+      if (str.length <= maxLen) return str;
+      const lines = [];
+      for (let i = 0; i < str.length; i += maxLen) {
+        lines.push(str.slice(i, i + maxLen));
+      }
+      return lines;
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const ctxSpeech = document.getElementById('speechRateChart').getContext('2d');
+      new Chart(ctxSpeech, {
+        type: 'line',
+        data: {
+          labels: ['110 词/分', '130 词/分', '150 词/分(记忆峰值)', '175 词/分(正常)', '181 词/分(说服拐点)', '220 词/分', '280 词/分'],
+          datasets: [
+            {
+              label: '信息说服力指数（抑制反驳）',
+              data: [48, 62, 74, 88, 95, 79, 52],
+              borderColor: '#D97706',
+              backgroundColor: 'rgba(217, 119, 6, 0.12)',
+              borderWidth: 3,
+              tension: 0.35,
+              fill: true,
+              pointRadius: 4,
+              pointBackgroundColor: '#D97706'
+            },
+            {
+              label: '深度记忆与逻辑核查留存',
+              data: [78, 88, 94, 82, 72, 54, 34],
+              borderColor: '#0F766E',
+              backgroundColor: 'transparent',
+              borderWidth: 2,
+              borderDash: [5, 5],
+              tension: 0.35,
+              pointRadius: 3,
+              pointBackgroundColor: '#0F766E'
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: 'top',
+              labels: { font: { size: 11 }, boxWidth: 12 }
+            },
+            tooltip: {
+              mode: 'index',
+              intersect: false
+            }
+          },
+          scales: {
+            x: {
+              ticks: {
+                font: { size: 10 },
+                callback: function(val) {
+                  return wrapLabel(this.getLabelForValue(val), 8);
+                }
+              },
+              grid: { display: false }
+            },
+            y: {
+              min: 20,
+              max: 105,
+              ticks: { font: { size: 10 } },
+              grid: { color: '#F5F5F4' }
+            }
+          }
+        }
+      });
+
+      const ctxHeuristic = document.getElementById('heuristicChart').getContext('2d');
+      new Chart(ctxHeuristic, {
+        type: 'bar',
+        data: {
+          labels: [
+            '拟社会关系预测信任 (β)',
+            '拟社会依恋预测阴谋倾向 (b)',
+            '自信启发式提升专业感知 (d)',
+            '高愤怒标题因果提升转发 (β)',
+            '信息客观真实性对转发影响 (β)'
+          ],
+          datasets: [{
+            label: '实证研究标准化效应量 / 回归系数',
+            data: [0.435, 0.341, 0.250, 0.250, -0.080],
+            backgroundColor: [
+              '#0F766E',
+              '#D97706',
+              '#475569',
+              '#BE123C',
+              '#A8A29E'
+            ],
+            borderRadius: 6
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => ` 效应值: ${ctx.parsed.x} ${ctx.parsed.x < 0 ? '(统计不显著 p=0.29)' : '(统计显著)'}`
+              }
+            }
+          },
+          scales: {
+            x: {
+              min: -0.15,
+              max: 0.5,
+              ticks: { font: { size: 10 } },
+              grid: { color: '#F5F5F4' }
+            },
+            y: {
+              ticks: {
+                font: { size: 10 },
+                callback: function(val) {
+                  return wrapLabel(this.getLabelForValue(val), 11);
+                }
+              },
+              grid: { display: false }
+            }
+          }
+        }
+      });
+
+      const ctxCes = document.getElementById('cesWeightChart').getContext('2d');
+      new Chart(ctxCes, {
+        type: 'doughnut',
+        data: {
+          labels: ['关注转化 (8分)', '评论/打假对骂 (4分)', '转发扩散 (4分)', '点赞 (1分)', '收藏 (1分)'],
+          datasets: [{
+            data: [8, 4, 4, 1, 1],
+            backgroundColor: ['#1E293B', '#BE123C', '#D97706', '#94A3B8', '#CBD5E1'],
+            borderWidth: 2,
+            borderColor: '#FFFFFF'
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '62%',
+          plugins: {
+            legend: {
+              position: 'right',
+              labels: { font: { size: 11 }, boxWidth: 12 }
+            }
+          }
+        }
+      });
+    });
+  </script>
+</body>
+</html>
